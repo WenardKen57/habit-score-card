@@ -56,6 +56,8 @@ habitRouter.put(
     }
     if (changes.name !== undefined) habit.name = changes.name;
     if (changes.score !== undefined) habit.score = changes.score;
+    if (changes.goodReason !== undefined) habit.goodReason = changes.goodReason;
+    if (changes.badReason !== undefined) habit.badReason = changes.badReason;
     await user.save();
     res.json(toPublicHabit(habit));
   }),

@@ -155,3 +155,36 @@ test("a habit can be renamed, scored, and removed", async () => {
   const list = await agent.get("/api/habits");
   assert.deepEqual(list.body, []);
 });
+
+test("good and bad reasons are optional and independent", async () => {
+  const agent = await register("maya");
+  await saveIdentity(agent);
+  const created = await agent.post("/api/habits").send({ name: "Scroll before breakfast" });
+  const id = created.body.id;
+  await agent.put(`/api/habits/${id}`).send({ score: "negative" }).expect(200);
+
+  const goodOnly = await agent.put(`/api/habits/${id}`).send({ goodReason: "  It is quiet  " });
+  assert.equal(goodOnly.status, 200);
+  assert.equal(goodOnly.body.goodReason, "It is quiet");
+  assert.equal(goodOnly.body.badReason, "");
+  assert.equal(goodOnly.body.score, "negative");
+
+  const both = await agent.put(`/api/habits/${id}`).send({
+    goodReason: "It is quiet",
+    badReason: "I lose the morning",
+  });
+  assert.equal(both.status, 200);
+  assert.equal(both.body.goodReason, "It is quiet");
+  assert.equal(both.body.badReason, "I lose the morning");
+
+  const cleared = await agent.put(`/api/habits/${id}`).send({ goodReason: "   " });
+  assert.equal(cleared.status, 200);
+  assert.equal(cleared.body.goodReason, "");
+  assert.equal(cleared.body.badReason, "I lose the morning");
+
+  const tooLong = await agent.put(`/api/habits/${id}`).send({ badReason: "x".repeat(2001) });
+  assert.equal(tooLong.status, 400);
+  const stored = await agent.get("/api/habits");
+  assert.equal(stored.body[0].badReason, "I lose the morning");
+  assert.equal(stored.body[0].goodReason, "");
+});

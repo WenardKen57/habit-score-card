@@ -1,12 +1,15 @@
 import { useEffect, useState } from "react";
 import { errorText } from "../api/http.js";
 import { ConfirmDialog } from "./ConfirmDialog.jsx";
+import { ReasonFields, reasonStatus } from "./ReasonFields.jsx";
 import { ScorePicker, scoreLabel } from "./ScorePicker.jsx";
 
 export function HabitItem({ habit, onUpdate, onDelete }) {
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(habit.name);
   const [confirming, setConfirming] = useState(false);
+  const [reasonsOpen, setReasonsOpen] = useState(false);
+  const [focusField, setFocusField] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -44,6 +47,15 @@ export function HabitItem({ habit, onUpdate, onDelete }) {
     setError("");
     try {
       await onUpdate(habit.id, { score });
+      if (score === "positive") {
+        setReasonsOpen(true);
+        setFocusField("good");
+      } else if (score === "negative") {
+        setReasonsOpen(true);
+        setFocusField("bad");
+      } else {
+        setFocusField(null);
+      }
     } catch (err) {
       setError(errorText(err));
     } finally {
@@ -108,8 +120,29 @@ export function HabitItem({ habit, onUpdate, onDelete }) {
             </button>
           </>
         )}
+        <button
+          type="button"
+          aria-expanded={reasonsOpen}
+          aria-controls={reasonsOpen ? `reasons-${habit.id}` : undefined}
+          onClick={() => {
+            setReasonsOpen((open) => !open);
+            setFocusField(null);
+          }}
+          disabled={busy}
+        >
+          {reasonsOpen ? "Hide reasons" : reasonStatus(habit) ? "Edit reasons" : "Add reasons"}
+        </button>
       </div>
+      {!reasonsOpen && reasonStatus(habit) ? <p className="reason-status">{reasonStatus(habit)}</p> : null}
       <ScorePicker habitName={habit.name} score={habit.score} disabled={busy} onChange={chooseScore} />
+      {reasonsOpen ? (
+        <ReasonFields
+          habit={habit}
+          disabled={busy}
+          focusField={focusField}
+          onSave={(changes) => onUpdate(habit.id, changes)}
+        />
+      ) : null}
       {error && !confirming ? <p role="alert">{error}</p> : null}
       {confirming ? (
         <ConfirmDialog

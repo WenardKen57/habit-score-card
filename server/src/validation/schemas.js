@@ -40,6 +40,11 @@ export const createHabitSchema = z
   })
   .strict();
 
+const reasonField = z
+  .string({ error: "Reason must be text" })
+  .trim()
+  .max(2000, "Reason must be at most 2000 characters");
+
 export const updateHabitSchema = z
   .object({
     name: z
@@ -53,11 +58,18 @@ export const updateHabitSchema = z
         error: "Score must be positive, negative, or neutral",
       })
       .optional(),
+    goodReason: reasonField.optional(),
+    badReason: reasonField.optional(),
   })
   .strict()
-  .refine((value) => value.name !== undefined || value.score !== undefined, {
-    message: "Provide a name or a score to update",
-  });
+  .refine(
+    (value) =>
+      value.name !== undefined ||
+      value.score !== undefined ||
+      value.goodReason !== undefined ||
+      value.badReason !== undefined,
+    { message: "Provide a change to save" },
+  );
 
 export const loginSchema = z
   .object({

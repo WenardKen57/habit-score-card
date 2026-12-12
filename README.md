@@ -2,7 +2,7 @@
 
 A web app for listing the habits you already have and scoring each one against the identity you want to build.
 
-This checkout is milestone M2: accounts, the identity you want to build, and a score card for the habits you already have. Good and bad reasons come in the next milestone.
+This checkout is milestone M3: the score card, optional good and bad reasons, and counts for each score.
 
 ## Prerequisites
 
@@ -38,4 +38,4 @@ Tests do not need a running MongoDB. They start an in-memory database.
 | PUT | `/api/habits/:id` | Session cookie |
 | DELETE | `/api/habits/:id` | Session cookie |
 
-Register and login set an httpOnly cookie named `habit.sid`. A habit can be added only after the identity is set. New habits are unscored until you choose positive, negative, or neutral.
+Register and login set an httpOnly cookie named `habit.sid`. A habit can be added only after the identity is set. New habits are unscored until you choose positive, negative, or neutral. Good and bad reasons are optional and can be saved on their own.

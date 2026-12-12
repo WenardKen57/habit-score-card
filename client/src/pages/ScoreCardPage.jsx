@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import { errorText } from "../api/http.js";
 import { createHabit, deleteHabit, listHabits, updateHabit, updateIdentity } from "../api/scoreCard.js";
+import { EmptyHabits } from "../components/EmptyHabits.jsx";
 import { HabitForm } from "../components/HabitForm.jsx";
 import { HabitList } from "../components/HabitList.jsx";
 import { IdentityForm } from "../components/IdentityForm.jsx";
 import { IdentityHeader } from "../components/IdentityHeader.jsx";
+import { ScoreSummary } from "../components/ScoreSummary.jsx";
 import { RequireAuth, useAuth } from "../context/AuthContext.jsx";
 
 export default function ScoreCardPage() {
@@ -22,6 +24,7 @@ function ScoreCard() {
   const [habitsError, setHabitsError] = useState("");
   const [pageError, setPageError] = useState("");
   const [editingIdentity, setEditingIdentity] = useState(false);
+  const [filter, setFilter] = useState("all");
 
   const userId = user.id;
   const hasIdentity = user.identity.trim().length > 0;
@@ -77,6 +80,8 @@ function ScoreCard() {
   }
 
   const showHabits = hasIdentity || habits.length > 0;
+  const visibleHabits =
+    filter === "all" ? habits : habits.filter((habit) => (habit.score ?? "unscored") === filter);
 
   return (
     <main>
@@ -110,10 +115,14 @@ function ScoreCard() {
           </p>
           {loadingHabits ? <p role="status">Loading your habits.</p> : null}
           {habitsError ? <p role="alert">{habitsError}</p> : null}
-          {!loadingHabits && habits.length === 0 ? (
-            <p>Your list is empty. Add a habit you already do.</p>
+          {!loadingHabits && habits.length === 0 ? <EmptyHabits onAdd={addHabit} /> : null}
+          {!loadingHabits && habits.length > 0 ? (
+            <ScoreSummary habits={habits} filter={filter} onFilter={setFilter} />
           ) : null}
-          <HabitList habits={habits} onUpdate={changeHabit} onDelete={removeHabit} />
+          {!loadingHabits && habits.length > 0 && visibleHabits.length === 0 ? (
+            <p>No habits with this score.</p>
+          ) : null}
+          <HabitList habits={visibleHabits} onUpdate={changeHabit} onDelete={removeHabit} />
         </section>
       ) : null}
     </main>

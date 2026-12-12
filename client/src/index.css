@@ -251,7 +251,32 @@ dialog::backdrop {
   }
 
   .score-picker button,
+  .summary button,
   .row button.primary {
     flex: 1 1 auto;
   }
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+}
+
+.reason-status {
+  margin: 0.5rem 0 0;
+}
+
+.reasons {
+  margin-top: 0.75rem;
+}
+
+.reason.nudged textarea {
+  border-width: 2px;
+  border-color: var(--accent);
+}
+
+.nudge {
+  margin-bottom: 0.35rem;
 }
