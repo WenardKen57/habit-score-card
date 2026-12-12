@@ -2,7 +2,7 @@
 
 A web app for listing the habits you already have and scoring each one against the identity you want to build.
 
-This checkout is milestone M1: the repo, the User model, and account auth. Identity editing and the habit score card come in the next milestone. The client page only reports whether the API is reachable.
+This checkout is milestone M2: accounts, the identity you want to build, and a score card for the habits you already have. Good and bad reasons come in the next milestone.
 
 ## Prerequisites
 
@@ -19,11 +19,11 @@ Tests do not need a running MongoDB. They start an in-memory database.
 
 ## Scripts
 
-- `npm test` runs the API auth tests
+- `npm test` runs the API tests
 - `npm run dev` starts the API at http://127.0.0.1:5000 and the client at http://localhost:5173
 - `npm start` starts the API only
 
-## M1 API
+## API
 
 | Method | Path | Auth |
 | --- | --- | --- |
@@ -32,5 +32,10 @@ Tests do not need a running MongoDB. They start an in-memory database.
 | POST | `/api/auth/login` | No |
 | POST | `/api/auth/logout` | No |
 | GET | `/api/me` | Session cookie |
+| PUT | `/api/me/identity` | Session cookie |
+| GET | `/api/habits` | Session cookie |
+| POST | `/api/habits` | Session cookie |
+| PUT | `/api/habits/:id` | Session cookie |
+| DELETE | `/api/habits/:id` | Session cookie |
 
-Register and login set an httpOnly cookie named `habit.sid`. `GET /api/me` returns that user's id, username, and identity.
+Register and login set an httpOnly cookie named `habit.sid`. A habit can be added only after the identity is set. New habits are unscored until you choose positive, negative, or neutral.

@@ -1,38 +1,20 @@
-import { useEffect, useState } from "react";
-import { api } from "./api/http.js";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { AuthProvider } from "./context/AuthContext.jsx";
+import LoginPage from "./pages/LoginPage.jsx";
+import RegisterPage from "./pages/RegisterPage.jsx";
+import ScoreCardPage from "./pages/ScoreCardPage.jsx";
 
 export default function App() {
-  const [status, setStatus] = useState("loading");
-
-  useEffect(() => {
-    let cancelled = false;
-    api("/api/health")
-      .then((body) => {
-        if (!cancelled) {
-          setStatus(body?.ok ? "up" : "down");
-        }
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setStatus("down");
-        }
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  const message = {
-    loading: "Checking the API.",
-    up: "API is up.",
-    down: "API is not reachable. Start the server and refresh.",
-  }[status];
-
   return (
-    <main>
-      <h1>Habit Score Card</h1>
-      <p>Account auth is available on the API. The score card UI is next.</p>
-      <p role="status">{message}</p>
-    </main>
+    <BrowserRouter>
+      <AuthProvider>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/" element={<ScoreCardPage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </AuthProvider>
+    </BrowserRouter>
   );
 }

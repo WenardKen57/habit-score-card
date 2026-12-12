@@ -49,7 +49,7 @@ test("GET /api/health returns ok", async () => {
 });
 
 test("unknown API routes return JSON 404", async () => {
-  const response = await request(app).get("/api/habits");
+  const response = await request(app).get("/api/unknown");
   assert.equal(response.status, 404);
   assert.deepEqual(response.body, { error: "Not found" });
 });

@@ -20,6 +20,45 @@ export const registerSchema = z
   })
   .strict();
 
+export const identitySchema = z
+  .object({
+    identity: z
+      .string({ error: "Identity is required" })
+      .trim()
+      .min(1, "Write the identity you want to build.")
+      .max(200, "Identity must be at most 200 characters"),
+  })
+  .strict();
+
+export const createHabitSchema = z
+  .object({
+    name: z
+      .string({ error: "Name is required" })
+      .trim()
+      .min(1, "Enter a habit.")
+      .max(100, "Name must be at most 100 characters"),
+  })
+  .strict();
+
+export const updateHabitSchema = z
+  .object({
+    name: z
+      .string({ error: "Name is required" })
+      .trim()
+      .min(1, "Enter a habit.")
+      .max(100, "Name must be at most 100 characters")
+      .optional(),
+    score: z
+      .enum(["positive", "negative", "neutral"], {
+        error: "Score must be positive, negative, or neutral",
+      })
+      .optional(),
+  })
+  .strict()
+  .refine((value) => value.name !== undefined || value.score !== undefined, {
+    message: "Provide a name or a score to update",
+  });
+
 export const loginSchema = z
   .object({
     username: z

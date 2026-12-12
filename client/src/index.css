@@ -2,6 +2,16 @@
   color-scheme: light dark;
   font-family: "Segoe UI", sans-serif;
   line-height: 1.5;
+  --positive-bg: light-dark(#e7f6ea, #14331c);
+  --positive-fg: light-dark(#0d5c1e, #b7ebc4);
+  --negative-bg: light-dark(#fdecea, #3a1c16);
+  --negative-fg: light-dark(#8a2b1b, #f5c2b8);
+  --neutral-bg: light-dark(#eeeae4, #2a2826);
+  --neutral-fg: light-dark(#3d3a36, #e6e1da);
+  --line: light-dark(#c8c8c8, #3f3f3f);
+  --accent: light-dark(#1f4b3a, #8fceb0);
+  --accent-fg: light-dark(#ffffff, #10281c);
+  --alert: light-dark(#8a2b1b, #f5c2b8);
 }
 
 body {
@@ -12,16 +22,236 @@ body {
 
 main {
   max-width: 40rem;
-  margin: 4rem auto;
-  padding: 0 1.25rem;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 3rem;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0 0 0.75rem;
 }
 
 h1 {
   font-size: 1.5rem;
   font-weight: 600;
-  margin: 0 0 0.75rem;
 }
 
-p {
+h2 {
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+a {
+  color: inherit;
+}
+
+label {
+  display: block;
+  margin-bottom: 0.35rem;
+}
+
+input,
+textarea,
+button {
+  font: inherit;
+}
+
+input,
+textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--line);
+  background: Canvas;
+  color: CanvasText;
+}
+
+button {
+  background: Canvas;
+  color: CanvasText;
+  border: 1px solid var(--line);
+  padding: 0.45rem 0.75rem;
+}
+
+button.primary {
+  background: var(--accent);
+  color: var(--accent-fg);
+  border-color: transparent;
+}
+
+button:disabled {
+  opacity: 0.65;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+form {
+  display: grid;
+  gap: 0.35rem;
+  margin-bottom: 1rem;
+}
+
+.hint {
   margin: 0 0 0.75rem;
+  font-size: 0.9rem;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.row input {
+  flex: 1 1 12rem;
+  width: auto;
+}
+
+.app-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.app-header h1,
+.username {
+  margin: 0;
+}
+
+.identity,
+.habit {
+  border: 1px solid var(--line);
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+.identity-statement {
+  font-size: 1.15rem;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.chips .hint {
+  width: 100%;
+  margin: 0;
+}
+
+.habit-heading {
+  align-items: center;
+}
+
+.rename {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  width: 100%;
+  margin: 0;
+}
+
+.rename input {
+  flex: 1 1 12rem;
+}
+
+.badge {
+  margin: 0;
+  padding: 0.15rem 0.5rem;
+  border: 1px solid transparent;
+}
+
+.score-positive {
+  background: var(--positive-bg);
+  color: var(--positive-fg);
+}
+
+.score-negative {
+  background: var(--negative-bg);
+  color: var(--negative-fg);
+}
+
+.score-neutral {
+  background: var(--neutral-bg);
+  color: var(--neutral-fg);
+}
+
+.score-unscored {
+  border-color: var(--line);
+}
+
+.score-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  border: 0;
+  margin: 0.75rem 0 0;
+  padding: 0;
+}
+
+button.pressed {
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
+}
+
+[role="alert"] {
+  color: var(--alert);
+}
+
+dialog {
+  border: 1px solid var(--line);
+  background: Canvas;
+  color: CanvasText;
+  max-width: 24rem;
+  padding: 1.25rem;
+}
+
+dialog::backdrop {
+  background: light-dark(rgb(0 0 0 / 0.4), rgb(0 0 0 / 0.65));
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 40rem) {
+  .app-header .row,
+  .habit-heading,
+  .score-picker {
+    width: 100%;
+  }
+
+  .score-picker button,
+  .row button.primary {
+    flex: 1 1 auto;
+  }
 }

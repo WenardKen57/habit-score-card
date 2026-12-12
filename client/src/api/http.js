@@ -23,3 +23,11 @@ export async function api(path, options = {}) {
   }
   return data;
 }
+
+export function errorText(error) {
+  if (!error?.status) return "The API is not reachable.";
+  if (Array.isArray(error.details) && error.details.length > 0) {
+    return error.details.map((item) => item.message).join(" ");
+  }
+  return error.message || "Request failed";
+}

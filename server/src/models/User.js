@@ -58,10 +58,29 @@ const userSchema = new mongoose.Schema(
 
 export const User = mongoose.model("User", userSchema);
 
+export async function loadUser(userId, select) {
+  if (!mongoose.isValidObjectId(userId)) return null;
+  const query = User.findById(userId);
+  if (select) query.select(select);
+  return query.exec();
+}
+
 export function toPublicUser(user) {
   return {
     id: user._id.toString(),
     username: user.username,
     identity: user.identity ?? "",
+  };
+}
+
+export function toPublicHabit(habit) {
+  return {
+    id: habit._id.toString(),
+    name: habit.name,
+    score: habit.score ?? null,
+    goodReason: habit.goodReason ?? "",
+    badReason: habit.badReason ?? "",
+    createdAt: habit.createdAt,
+    updatedAt: habit.updatedAt,
   };
 }
