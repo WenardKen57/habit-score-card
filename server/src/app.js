@@ -1,17 +1,22 @@
 import cors from "cors";
 import express from "express";
+import { rateLimit } from "express-rate-limit";
 import session from "express-session";
+import helmet from "helmet";
 import { SESSION_COOKIE, sessionCookieOptions } from "./config.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { authRouter } from "./routes/auth.js";
 import { habitRouter } from "./routes/habits.js";
 import { meRouter } from "./routes/me.js";
 
-export function createApp({ sessionSecret, clientOrigin, nodeEnv, sessionStore }) {
+const FIFTEEN_MINUTES_MS = 15 * 60 * 1000;
+
+export function createApp({ sessionSecret, clientOrigin, nodeEnv, sessionStore, authRateLimit }) {
   const app = express();
   app.disable("x-powered-by");
   app.locals.nodeEnv = nodeEnv;
 
+  app.use(helmet());
   app.use(express.json({ limit: "16kb" }));
   app.use(
     cors({
@@ -29,6 +34,21 @@ export function createApp({ sessionSecret, clientOrigin, nodeEnv, sessionStore }
       cookie: sessionCookieOptions(nodeEnv),
     }),
   );
+
+  const limiter =
+    nodeEnv === "test" && !authRateLimit
+      ? (req, res, next) => next()
+      : rateLimit({
+          windowMs: authRateLimit?.windowMs ?? FIFTEEN_MINUTES_MS,
+          limit: authRateLimit?.limit ?? 10,
+          standardHeaders: true,
+          legacyHeaders: false,
+          handler(req, res) {
+            res.status(429).json({ error: "Too many attempts. Try again later." });
+          },
+        });
+  app.use("/api/auth/login", limiter);
+  app.use("/api/auth/register", limiter);
 
   app.get("/api/health", (req, res) => {
     res.json({ ok: true });

@@ -24,6 +24,7 @@ export function loadConfig() {
     sessionSecret,
     clientOrigin: process.env.CLIENT_ORIGIN || "http://localhost:5173",
     nodeEnv,
+    trustProxy: process.env.TRUST_PROXY === "true",
   };
 }
 

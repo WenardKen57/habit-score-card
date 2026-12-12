@@ -156,6 +156,28 @@ test("a habit can be renamed, scored, and removed", async () => {
   assert.deepEqual(list.body, []);
 });
 
+test("free text is stored without markup", async () => {
+  const agent = await register("maya");
+  const identity = await agent.put("/api/me/identity").send({
+    identity: "  <b>a healthy person</b>\u0000  ",
+  });
+  assert.equal(identity.status, 200);
+  assert.equal(identity.body.identity, "a healthy person");
+
+  const created = await agent.post("/api/habits").send({
+    name: "<script>alert(1)</script>Scroll",
+  });
+  assert.equal(created.status, 201);
+  assert.equal(created.body.name, "alert(1)Scroll");
+
+  const updated = await agent.put(`/api/habits/${created.body.id}`).send({
+    badReason: "cost <i>time</i>",
+  });
+  assert.equal(updated.status, 200);
+  assert.equal(updated.body.badReason, "cost time");
+  assert.equal(updated.body.name, "alert(1)Scroll");
+});
+
 test("good and bad reasons are optional and independent", async () => {
   const agent = await register("maya");
   await saveIdentity(agent);

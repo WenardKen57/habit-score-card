@@ -38,6 +38,11 @@ export function errorHandler(err, req, res, next) {
     return;
   }
 
+  if (err?.type === "entity.too.large" || err?.status === 413) {
+    res.status(413).json({ error: "Request is too large" });
+    return;
+  }
+
   console.error(err);
   res.status(500).json({ error: "Something went wrong" });
 }

@@ -42,6 +42,37 @@ beforeEach(async () => {
   });
 });
 
+test("security headers are set and the server signature is hidden", async () => {
+  const response = await request(app).get("/api/health");
+  assert.equal(response.status, 200);
+  assert.equal(response.headers["x-content-type-options"], "nosniff");
+  assert.equal(response.headers["x-powered-by"], undefined);
+});
+
+test("an oversized body is rejected as JSON", async () => {
+  const response = await request(app)
+    .post("/api/auth/login")
+    .send({ username: "a".repeat(20_000), password: PASSWORD });
+  assert.equal(response.status, 413);
+  assert.equal(response.body.error, "Request is too large");
+});
+
+test("repeated login attempts are rejected", async () => {
+  const limitedApp = createApp({
+    sessionSecret: "test-session-secret",
+    clientOrigin: "http://localhost:5173",
+    nodeEnv: "test",
+    sessionStore,
+    authRateLimit: { windowMs: 60_000, limit: 2 },
+  });
+  const body = { username: "nobody", password: PASSWORD };
+  assert.equal((await request(limitedApp).post("/api/auth/login").send(body)).status, 401);
+  assert.equal((await request(limitedApp).post("/api/auth/login").send(body)).status, 401);
+  const blocked = await request(limitedApp).post("/api/auth/login").send(body);
+  assert.equal(blocked.status, 429);
+  assert.equal(blocked.body.error, "Too many attempts. Try again later.");
+});
+
 test("GET /api/health returns ok", async () => {
   const response = await request(app).get("/api/health");
   assert.equal(response.status, 200);

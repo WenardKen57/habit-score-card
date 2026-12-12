@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { sanitizeText } from "./sanitize.js";
 
 const usernameField = z
   .string({ error: "Username is required" })
@@ -20,39 +21,39 @@ export const registerSchema = z
   })
   .strict();
 
+const habitNameField = z
+  .string({ error: "Name is required" })
+  .transform(sanitizeText)
+  .pipe(z.string().min(1, "Enter a habit.").max(100, "Name must be at most 100 characters"));
+
+const reasonField = z
+  .string({ error: "Reason must be text" })
+  .transform(sanitizeText)
+  .pipe(z.string().max(2000, "Reason must be at most 2000 characters"));
+
 export const identitySchema = z
   .object({
     identity: z
       .string({ error: "Identity is required" })
-      .trim()
-      .min(1, "Write the identity you want to build.")
-      .max(200, "Identity must be at most 200 characters"),
+      .transform(sanitizeText)
+      .pipe(
+        z
+          .string()
+          .min(1, "Write the identity you want to build.")
+          .max(200, "Identity must be at most 200 characters"),
+      ),
   })
   .strict();
 
 export const createHabitSchema = z
   .object({
-    name: z
-      .string({ error: "Name is required" })
-      .trim()
-      .min(1, "Enter a habit.")
-      .max(100, "Name must be at most 100 characters"),
+    name: habitNameField,
   })
   .strict();
 
-const reasonField = z
-  .string({ error: "Reason must be text" })
-  .trim()
-  .max(2000, "Reason must be at most 2000 characters");
-
 export const updateHabitSchema = z
   .object({
-    name: z
-      .string({ error: "Name is required" })
-      .trim()
-      .min(1, "Enter a habit.")
-      .max(100, "Name must be at most 100 characters")
-      .optional(),
+    name: habitNameField.optional(),
     score: z
       .enum(["positive", "negative", "neutral"], {
         error: "Score must be positive, negative, or neutral",
