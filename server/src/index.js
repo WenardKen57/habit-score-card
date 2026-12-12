@@ -1,0 +1,27 @@
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import dotenv from "dotenv";
+import mongoose from "mongoose";
+import MongoStore from "connect-mongo";
+import { createApp } from "./app.js";
+import { loadConfig } from "./config.js";
+import { connectDb } from "./db.js";
+
+const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+dotenv.config({ path: resolve(repoRoot, ".env") });
+
+const config = loadConfig();
+await connectDb(config.mongodbUri);
+
+const app = createApp({
+  sessionSecret: config.sessionSecret,
+  clientOrigin: config.clientOrigin,
+  nodeEnv: config.nodeEnv,
+  sessionStore: MongoStore.create({
+    client: mongoose.connection.getClient(),
+  }),
+});
+
+app.listen(config.port, "127.0.0.1", () => {
+  console.log(`API listening on http://127.0.0.1:${config.port}`);
+});
