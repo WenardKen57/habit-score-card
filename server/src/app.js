@@ -1,3 +1,5 @@
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import cors from "cors";
 import express from "express";
 import { rateLimit } from "express-rate-limit";
@@ -10,8 +12,16 @@ import { habitRouter } from "./routes/habits.js";
 import { meRouter } from "./routes/me.js";
 
 const FIFTEEN_MINUTES_MS = 15 * 60 * 1000;
+const defaultClientDist = resolve(dirname(fileURLToPath(import.meta.url)), "../../client/dist");
 
-export function createApp({ sessionSecret, clientOrigin, nodeEnv, sessionStore, authRateLimit }) {
+export function createApp({
+  sessionSecret,
+  clientOrigin,
+  nodeEnv,
+  sessionStore,
+  authRateLimit,
+  clientDist = defaultClientDist,
+}) {
   const app = express();
   app.disable("x-powered-by");
   app.locals.nodeEnv = nodeEnv;
@@ -59,6 +69,19 @@ export function createApp({ sessionSecret, clientOrigin, nodeEnv, sessionStore, 
   app.use("/api", (req, res) => {
     res.status(404).json({ error: "Not found" });
   });
+  if (nodeEnv === "production") {
+    const indexFile = resolve(clientDist, "index.html");
+    app.use(express.static(clientDist));
+    app.use((req, res, next) => {
+      if (req.method !== "GET" && req.method !== "HEAD") {
+        next();
+        return;
+      }
+      res.sendFile(indexFile, (error) => {
+        if (error) next(error);
+      });
+    });
+  }
   app.use(errorHandler);
 
   return app;

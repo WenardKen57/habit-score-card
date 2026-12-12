@@ -26,6 +26,7 @@ if (config.trustProxy) {
   app.set("trust proxy", 1);
 }
 
-app.listen(config.port, "127.0.0.1", () => {
-  console.log(`API listening on http://127.0.0.1:${config.port}`);
+const host = config.nodeEnv === "production" ? "0.0.0.0" : "127.0.0.1";
+app.listen(config.port, host, () => {
+  console.log(`API listening on http://${host}:${config.port}`);
 });
